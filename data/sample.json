@@ -1,0 +1,355 @@
+{
+ "now": "2026-12-17",
+ "note": "Made-up sample company for the demo.",
+ "viewers": [
+  {
+   "name": "Dana Kim",
+   "title": "Controller",
+   "roles": [
+    "admin",
+    "approver",
+    "bookkeeper"
+   ]
+  },
+  {
+   "name": "Priya Shah",
+   "title": "Design lead",
+   "roles": [
+    "approver",
+    "cardholder"
+   ]
+  },
+  {
+   "name": "Leo Martins",
+   "title": "Account executive",
+   "roles": [
+    "cardholder"
+   ]
+  }
+ ],
+ "rows": {
+  "transaction": [
+   {
+    "id": "tx_101",
+    "merchant": "Delta Air Lines",
+    "amount": 642.8,
+    "date": "2026-12-08",
+    "cardholder": "Leo Martins",
+    "receipt": "missing",
+    "memo": "Client visit, Austin",
+    "card_id": "c2"
+   },
+   {
+    "id": "tx_102",
+    "merchant": "Marriott Austin",
+    "amount": 918.4,
+    "date": "2026-12-10",
+    "cardholder": "Leo Martins",
+    "receipt": "missing",
+    "memo": null,
+    "card_id": "c2"
+   },
+   {
+    "id": "tx_103",
+    "merchant": "Uber",
+    "amount": 38.2,
+    "date": "2026-12-10",
+    "cardholder": "Leo Martins",
+    "receipt": "missing",
+    "memo": null,
+    "card_id": "c2"
+   },
+   {
+    "id": "tx_104",
+    "merchant": "Nopa Kitchen",
+    "amount": 214.75,
+    "date": "2026-12-11",
+    "cardholder": "Leo Martins",
+    "receipt": "missing",
+    "memo": "Team dinner",
+    "card_id": "c2"
+   },
+   {
+    "id": "tx_105",
+    "merchant": "Blue Bottle Coffee",
+    "amount": 14.5,
+    "date": "2026-12-15",
+    "cardholder": "Leo Martins",
+    "receipt": "missing",
+    "memo": null,
+    "card_id": "c2"
+   },
+   {
+    "id": "tx_106",
+    "merchant": "Figma",
+    "amount": 540.0,
+    "date": "2026-12-08",
+    "cardholder": "Priya Shah",
+    "receipt": "attached",
+    "memo": null,
+    "card_id": "c3"
+   },
+   {
+    "id": "tx_107",
+    "merchant": "Apple Store",
+    "amount": 2199.0,
+    "date": "2026-12-02",
+    "cardholder": "Priya Shah",
+    "receipt": "missing",
+    "memo": null,
+    "card_id": "c3"
+   },
+   {
+    "id": "tx_108",
+    "merchant": "Sweetgreen",
+    "amount": 86.3,
+    "date": "2026-12-12",
+    "cardholder": "Priya Shah",
+    "receipt": "missing",
+    "memo": "Lunch with candidate",
+    "card_id": "c3"
+   },
+   {
+    "id": "tx_109",
+    "merchant": "Amazon Web Services",
+    "amount": 19850.0,
+    "date": "2026-12-01",
+    "cardholder": "Dana Kim",
+    "receipt": "attached",
+    "memo": "Prod infra",
+    "card_id": "c1"
+   },
+   {
+    "id": "tx_110",
+    "merchant": "WeWork",
+    "amount": 3400.0,
+    "date": "2026-12-01",
+    "cardholder": "Dana Kim",
+    "receipt": "attached",
+    "memo": null,
+    "card_id": "c1"
+   },
+   {
+    "id": "tx_111",
+    "merchant": "Staples",
+    "amount": 640.15,
+    "date": "2026-12-09",
+    "cardholder": "Ava Brooks",
+    "receipt": "attached",
+    "memo": null,
+    "card_id": "c4"
+   },
+   {
+    "id": "tx_112",
+    "merchant": "Best Buy",
+    "amount": 1299.99,
+    "date": "2026-11-28",
+    "cardholder": "Carl Diaz",
+    "receipt": "missing",
+    "memo": null,
+    "card_id": "c5"
+   },
+   {
+    "id": "tx_113",
+    "merchant": "United Airlines",
+    "amount": 488.1,
+    "date": "2026-12-14",
+    "cardholder": "Ava Brooks",
+    "receipt": "attached",
+    "memo": "Offsite travel",
+    "card_id": "c4"
+   },
+   {
+    "id": "tx_114",
+    "merchant": "Chipotle",
+    "amount": 24.1,
+    "date": "2026-12-16",
+    "cardholder": "Carl Diaz",
+    "receipt": "missing",
+    "memo": null,
+    "card_id": "c5"
+   }
+  ],
+  "bill": [
+   {
+    "id": "bill_201",
+    "vendor": "Northline Legal",
+    "amount": 18400,
+    "due_date": "2026-12-19",
+    "status": "pending_approval",
+    "approver": "Dana Kim"
+   },
+   {
+    "id": "bill_202",
+    "vendor": "Brightwave Media",
+    "amount": 6200,
+    "due_date": "2026-12-29",
+    "status": "pending_approval",
+    "approver": "Dana Kim"
+   },
+   {
+    "id": "bill_203",
+    "vendor": "Cobalt Staffing",
+    "amount": 31250,
+    "due_date": "2027-01-08",
+    "status": "pending_approval",
+    "approver": "Priya Shah"
+   },
+   {
+    "id": "bill_204",
+    "vendor": "Harbor Insurance",
+    "amount": 4100,
+    "due_date": "2026-12-15",
+    "status": "approved",
+    "approver": "Dana Kim"
+   }
+  ],
+  "reimbursement": [
+   {
+    "id": "rb_301",
+    "description": "Home office monitor",
+    "employee": "Ava Brooks",
+    "amount": 329,
+    "submitted": "2026-12-04",
+    "status": "pending",
+    "approver": "Dana Kim"
+   },
+   {
+    "id": "rb_302",
+    "description": "Conference ticket",
+    "employee": "Leo Martins",
+    "amount": 1195,
+    "submitted": "2026-12-11",
+    "status": "pending",
+    "approver": "Priya Shah"
+   },
+   {
+    "id": "rb_303",
+    "description": "Mileage, client site",
+    "employee": "Carl Diaz",
+    "amount": 86.4,
+    "submitted": "2026-12-14",
+    "status": "pending",
+    "approver": "Dana Kim"
+   }
+  ],
+  "card": [
+   {
+    "id": "c1",
+    "nickname": "Ops infrastructure",
+    "cardholder": "Dana Kim",
+    "limit": 40000,
+    "spent_mtd": 23250,
+    "utilization": 0.58,
+    "last_used": "2026-12-01",
+    "status": "active"
+   },
+   {
+    "id": "c2",
+    "nickname": "Leo travel",
+    "cardholder": "Leo Martins",
+    "limit": 2500,
+    "spent_mtd": 1829,
+    "utilization": 0.73,
+    "last_used": "2026-12-15",
+    "status": "active"
+   },
+   {
+    "id": "c3",
+    "nickname": "Design tools",
+    "cardholder": "Priya Shah",
+    "limit": 3000,
+    "spent_mtd": 2825,
+    "utilization": 0.94,
+    "last_used": "2026-12-12",
+    "status": "active"
+   },
+   {
+    "id": "c4",
+    "nickname": "Office supplies",
+    "cardholder": "Ava Brooks",
+    "limit": 1500,
+    "spent_mtd": 1128,
+    "utilization": 0.75,
+    "last_used": "2026-12-14",
+    "status": "active"
+   },
+   {
+    "id": "c5",
+    "nickname": "Field sales",
+    "cardholder": "Carl Diaz",
+    "limit": 1500,
+    "spent_mtd": 1324,
+    "utilization": 0.88,
+    "last_used": "2026-12-16",
+    "status": "active"
+   },
+   {
+    "id": "c6",
+    "nickname": "Old conference card",
+    "cardholder": "Marcus Thole",
+    "limit": 5000,
+    "spent_mtd": 0,
+    "utilization": 0,
+    "last_used": "2026-09-14",
+    "status": "active"
+   },
+   {
+    "id": "c7",
+    "nickname": "Recruiting events",
+    "cardholder": "Nina Park",
+    "limit": 2000,
+    "spent_mtd": 0,
+    "utilization": 0,
+    "last_used": "2026-10-02",
+    "status": "active"
+   },
+   {
+    "id": "c8",
+    "nickname": "Ads test",
+    "cardholder": "Theo Grant",
+    "limit": 10000,
+    "spent_mtd": 9650,
+    "utilization": 0.965,
+    "last_used": "2026-12-16",
+    "status": "active"
+   }
+  ],
+  "integration": [
+   {
+    "id": "int_1",
+    "name": "NetSuite",
+    "status": "error",
+    "last_sync": "2026-12-13",
+    "error": "Token expired"
+   },
+   {
+    "id": "int_2",
+    "name": "Gusto",
+    "status": "connected",
+    "last_sync": "2026-12-17",
+    "error": null
+   }
+  ],
+  "purchase_request": [
+   {
+    "id": "pr_401",
+    "vendor": "Lattice",
+    "requester": "Ava Brooks",
+    "amount": 14400,
+    "needed_by": "2026-12-22",
+    "status": "pending",
+    "approver": "Dana Kim"
+   },
+   {
+    "id": "pr_402",
+    "vendor": "Datadog add-on",
+    "requester": "Leo Martins",
+    "amount": 7800,
+    "needed_by": "2027-01-15",
+    "status": "pending",
+    "approver": "Priya Shah"
+   }
+  ]
+ }
+}

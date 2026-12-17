@@ -1,0 +1,33 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install -e '.[dev]'
+      - name: Python tests
+        run: pytest -q
+      - name: JS conformance (same cases, same golden rankings)
+        run: node --test tests/conformance.test.mjs
+      - name: Golden rankings are current
+        run: python scripts/gen_golden.py && git diff --exit-code conformance/
+      - name: Every registered spec validates
+        run: taskspec validate specs/registry.json
+      - name: Build demo
+        run: python scripts/build_web.py
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with: { path: dist }
+  pages:
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages }
+    steps:
+      - uses: actions/deploy-pages@v4

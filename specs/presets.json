@@ -1,0 +1,100 @@
+[
+  {
+    "prompt": "Nudge cardholders to add receipts for card charges over $75 that are more than 3 days old.",
+    "extension": null,
+    "spec": {
+      "id": "missing_receipts", "version": 1, "owner_team": "Expense Management",
+      "title": "Add a receipt for {merchant} ({amount})", "body": "Charged {date}",
+      "audience": { "roles": ["cardholder"], "scope": "self" },
+      "source": { "entity": "transaction", "where": [
+        { "field": "receipt", "op": "eq", "value": "missing" },
+        { "field": "amount", "op": "gt", "value": 75 },
+        { "field": "date", "op": "older_than_days", "value": 3 }
+      ] },
+      "actions": [{ "type": "upload_receipt", "primary": true }, { "type": "snooze", "params": { "days": 2 } }],
+      "detail_view": { "fields": [
+        { "key": "merchant", "label": "Merchant" }, { "key": "amount", "label": "Amount", "format": "money" },
+        { "key": "date", "label": "Date", "format": "date" }, { "key": "memo", "label": "Memo" }
+      ] },
+      "grouping": { "min_items": 2, "title": "Add {count} missing receipts ({total})" },
+      "ranking": { "category": "compliance" },
+      "resolve_when": [{ "field": "receipt", "op": "eq", "value": "attached" }],
+      "expire_after_days": 30
+    }
+  },
+  {
+    "prompt": "Ask bookkeepers to add a memo to any transaction over $500 that doesn't have one.",
+    "extension": null,
+    "spec": {
+      "id": "large_tx_missing_memo", "version": 1, "owner_team": "Accounting",
+      "title": "{merchant} charge for {amount} needs a memo", "body": "{cardholder}, {date}",
+      "audience": { "roles": ["bookkeeper"], "scope": "org" },
+      "source": { "entity": "transaction", "where": [
+        { "field": "amount", "op": "gt", "value": 500 }, { "field": "memo", "op": "is_null" }
+      ] },
+      "actions": [{ "type": "add_memo", "primary": true }, { "type": "assign", "label": "Ask cardholder" }],
+      "detail_view": { "fields": [
+        { "key": "merchant", "label": "Merchant" }, { "key": "amount", "label": "Amount", "format": "money" },
+        { "key": "cardholder", "label": "Cardholder", "format": "user" }, { "key": "date", "label": "Date", "format": "date" }
+      ] },
+      "grouping": { "min_items": 3, "title": "{count} large charges need a memo ({total})" },
+      "ranking": { "category": "compliance" },
+      "resolve_when": [{ "field": "memo", "op": "not_null" }]
+    }
+  },
+  {
+    "prompt": "Have admins review cards that haven't been used in 60 days and lock them.",
+    "extension": null,
+    "spec": {
+      "id": "dormant_cards", "version": 1, "owner_team": "Cards",
+      "title": "{nickname} hasn't been used since {last_used}", "body": "Held by {cardholder}, {limit} limit",
+      "audience": { "roles": ["admin"], "scope": "org" },
+      "source": { "entity": "card", "where": [
+        { "field": "last_used", "op": "older_than_days", "value": 60 }, { "field": "status", "op": "eq", "value": "active" }
+      ] },
+      "actions": [{ "type": "open_detail", "label": "Review", "primary": true }, { "type": "lock_card", "confirm": true }],
+      "detail_view": { "fields": [
+        { "key": "nickname", "label": "Card" }, { "key": "cardholder", "label": "Cardholder", "format": "user" },
+        { "key": "limit", "label": "Limit", "format": "money" }, { "key": "last_used", "label": "Last used", "format": "date" }
+      ] },
+      "ranking": { "category": "housekeeping", "amount_field": "limit" },
+      "resolve_when": [{ "field": "status", "op": "eq", "value": "locked" }]
+    }
+  },
+  {
+    "prompt": "Remind admins 60 days before a software contract auto-renews so they can renegotiate or cancel.",
+    "extension": {
+      "reason": "The ontology has no concept of a vendor contract or a renewal date, so this task cannot be expressed yet.",
+      "changes": [
+        { "add_entity": { "name": "contract", "label": "Vendor contract", "fields": {
+          "id": { "type": "text" },
+          "vendor": { "type": "text", "role": "label" },
+          "annual_value": { "type": "money", "role": "amount" },
+          "renewal_date": { "type": "date", "role": "deadline" },
+          "auto_renew": { "type": "enum", "values": ["on", "off"] },
+          "status": { "type": "enum", "values": ["active", "renegotiating", "cancelled"], "role": "status" },
+          "owner": { "type": "user", "role": "owner" }
+        } } },
+        { "add_action": { "name": "start_renegotiation", "label": "Renegotiate", "applies_to": ["contract"], "method": "POST", "path": "/contracts/{id}/renegotiate" } },
+        { "add_action": { "name": "cancel_renewal", "label": "Cancel renewal", "applies_to": ["contract"], "method": "POST", "path": "/contracts/{id}/cancel", "destructive": true } }
+      ]
+    },
+    "spec": {
+      "id": "contract_renewal_soon", "version": 1, "owner_team": "Procurement",
+      "title": "{vendor} auto-renews {renewal_date} for {annual_value}", "body": "Owned by {owner}. Renegotiate or cancel before it locks in.",
+      "audience": { "roles": ["admin"], "scope": "org" },
+      "source": { "entity": "contract", "where": [
+        { "field": "renewal_date", "op": "within_days", "value": 60 },
+        { "field": "auto_renew", "op": "eq", "value": "on" },
+        { "field": "status", "op": "eq", "value": "active" }
+      ] },
+      "actions": [{ "type": "start_renegotiation", "primary": true }, { "type": "cancel_renewal", "confirm": true }, { "type": "assign" }],
+      "detail_view": { "fields": [
+        { "key": "vendor", "label": "Vendor" }, { "key": "annual_value", "label": "Annual value", "format": "money" },
+        { "key": "renewal_date", "label": "Renews", "format": "date" }, { "key": "owner", "label": "Owner", "format": "user" }
+      ] },
+      "ranking": { "category": "money_movement" },
+      "resolve_when": [{ "field": "status", "op": "neq", "value": "active" }]
+    }
+  }
+]

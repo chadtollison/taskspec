@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "roles": {
+    "owner": "The person a row belongs to. Lets a task be scoped to the viewer.",
+    "deadline": "When the work is due. Drives urgency.",
+    "timestamp": "When the row happened. Drives urgency when there is no deadline.",
+    "amount": "Money at stake. Drives impact.",
+    "label": "The human name for a row, used in titles.",
+    "status": "Lifecycle state. Used to resolve tasks."
+  },
+  "types": ["text", "money", "number", "percent", "date", "user", "enum", "ref"],
+  "categories": {
+    "money_movement": { "label": "Money movement", "prior": 0.85 },
+    "compliance": { "label": "Compliance", "prior": 0.7 },
+    "setup": { "label": "Setup", "prior": 0.65 },
+    "housekeeping": { "label": "Housekeeping", "prior": 0.4 },
+    "insight": { "label": "Insight", "prior": 0.3 }
+  },
+  "roles_for_people": ["admin", "approver", "bookkeeper", "cardholder"],
+  "entities": {
+    "transaction": {
+      "label": "Card transaction",
+      "fields": {
+        "id": { "type": "text" },
+        "merchant": { "type": "text", "role": "label" },
+        "amount": { "type": "money", "role": "amount" },
+        "date": { "type": "date", "role": "timestamp" },
+        "cardholder": { "type": "user", "role": "owner" },
+        "receipt": { "type": "enum", "values": ["missing", "attached"], "role": "status" },
+        "memo": { "type": "text" },
+        "card_id": { "type": "ref", "to": "card" }
+      }
+    },
+    "bill": {
+      "label": "Bill",
+      "fields": {
+        "id": { "type": "text" },
+        "vendor": { "type": "text", "role": "label" },
+        "amount": { "type": "money", "role": "amount" },
+        "due_date": { "type": "date", "role": "deadline" },
+        "status": { "type": "enum", "values": ["draft", "pending_approval", "approved", "paid"], "role": "status" },
+        "approver": { "type": "user", "role": "owner" }
+      }
+    },
+    "reimbursement": {
+      "label": "Reimbursement",
+      "fields": {
+        "id": { "type": "text" },
+        "description": { "type": "text", "role": "label" },
+        "employee": { "type": "user" },
+        "amount": { "type": "money", "role": "amount" },
+        "submitted": { "type": "date", "role": "timestamp" },
+        "status": { "type": "enum", "values": ["pending", "approved", "rejected"], "role": "status" },
+        "approver": { "type": "user", "role": "owner" }
+      }
+    },
+    "card": {
+      "label": "Card",
+      "fields": {
+        "id": { "type": "text" },
+        "nickname": { "type": "text", "role": "label" },
+        "cardholder": { "type": "user", "role": "owner" },
+        "limit": { "type": "money" },
+        "spent_mtd": { "type": "money", "role": "amount" },
+        "utilization": { "type": "percent" },
+        "last_used": { "type": "date", "role": "timestamp" },
+        "status": { "type": "enum", "values": ["active", "locked"], "role": "status" }
+      }
+    },
+    "integration": {
+      "label": "Integration",
+      "fields": {
+        "id": { "type": "text" },
+        "name": { "type": "text", "role": "label" },
+        "status": { "type": "enum", "values": ["connected", "error"], "role": "status" },
+        "last_sync": { "type": "date", "role": "timestamp" },
+        "error": { "type": "text" }
+      }
+    },
+    "purchase_request": {
+      "label": "Purchase request",
+      "fields": {
+        "id": { "type": "text" },
+        "vendor": { "type": "text", "role": "label" },
+        "requester": { "type": "user" },
+        "amount": { "type": "money", "role": "amount" },
+        "needed_by": { "type": "date", "role": "deadline" },
+        "status": { "type": "enum", "values": ["pending", "approved", "rejected"], "role": "status" },
+        "approver": { "type": "user", "role": "owner" }
+      }
+    }
+  },
+  "actions": {
+    "open_detail": { "label": "View", "applies_to": "*", "method": "GET", "path": "/{entity}s/{id}" },
+    "upload_receipt": { "label": "Add receipt", "applies_to": ["transaction"], "method": "POST", "path": "/transactions/{id}/receipt" },
+    "add_memo": { "label": "Add memo", "applies_to": ["transaction"], "method": "PATCH", "path": "/transactions/{id}", "params": ["memo"] },
+    "approve": { "label": "Approve", "applies_to": ["bill", "reimbursement", "purchase_request"], "method": "POST", "path": "/{entity}s/{id}/approve" },
+    "reject": { "label": "Reject", "applies_to": ["bill", "reimbursement", "purchase_request"], "method": "POST", "path": "/{entity}s/{id}/reject", "destructive": true },
+    "lock_card": { "label": "Lock card", "applies_to": ["card"], "method": "POST", "path": "/cards/{id}/lock", "destructive": true },
+    "raise_limit": { "label": "Raise limit", "applies_to": ["card"], "method": "PATCH", "path": "/cards/{id}", "params": ["limit"] },
+    "reconnect": { "label": "Reconnect", "applies_to": ["integration"], "method": "POST", "path": "/integrations/{id}/reconnect" },
+    "assign": { "label": "Assign", "applies_to": "*", "method": "POST", "path": "/tasks/{task}/assign", "params": ["user"] },
+    "snooze": { "label": "Snooze", "applies_to": "*", "method": "POST", "path": "/tasks/{task}/snooze", "params": ["days"] },
+    "dismiss": { "label": "Dismiss", "applies_to": "*", "method": "POST", "path": "/tasks/{task}/dismiss", "destructive": true }
+  },
+  "changelog": [
+    { "version": 1, "note": "Base ontology: six finance entities, eleven standard actions." }
+  ]
+}

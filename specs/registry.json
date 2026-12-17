@@ -1,0 +1,71 @@
+[
+  {
+    "id": "bill_approval", "version": 3, "owner_team": "Bill Pay",
+    "title": "Approve {vendor} bill for {amount}", "body": "Due {due_date}",
+    "audience": { "roles": ["approver", "admin"], "scope": "self" },
+    "source": { "entity": "bill", "where": [{ "field": "status", "op": "eq", "value": "pending_approval" }] },
+    "actions": [
+      { "type": "approve", "primary": true },
+      { "type": "reject", "confirm": true },
+      { "type": "open_detail" }
+    ],
+    "detail_view": { "fields": [
+      { "key": "vendor", "label": "Vendor" }, { "key": "amount", "label": "Amount", "format": "money" },
+      { "key": "due_date", "label": "Due", "format": "date" }, { "key": "approver", "label": "Approver", "format": "user" }
+    ] },
+    "ranking": { "category": "money_movement" },
+    "resolve_when": [{ "field": "status", "op": "in", "value": ["approved", "paid"] }]
+  },
+  {
+    "id": "reimbursement_review", "version": 2, "owner_team": "Reimbursements",
+    "title": "Review {employee}'s reimbursement: {description}", "body": "{amount}, submitted {submitted}",
+    "audience": { "roles": ["approver"], "scope": "self" },
+    "source": { "entity": "reimbursement", "where": [{ "field": "status", "op": "eq", "value": "pending" }] },
+    "actions": [{ "type": "approve", "primary": true }, { "type": "reject", "confirm": true }],
+    "detail_view": { "fields": [
+      { "key": "employee", "label": "Employee", "format": "user" }, { "key": "description", "label": "For" },
+      { "key": "amount", "label": "Amount", "format": "money" }, { "key": "submitted", "label": "Submitted", "format": "date" }
+    ] },
+    "ranking": { "category": "money_movement" },
+    "resolve_when": [{ "field": "status", "op": "neq", "value": "pending" }]
+  },
+  {
+    "id": "integration_error", "version": 1, "owner_team": "Accounting Integrations",
+    "title": "{name} sync is failing", "body": "{error}. Last good sync {last_sync}",
+    "audience": { "roles": ["admin"], "scope": "org" },
+    "source": { "entity": "integration", "where": [{ "field": "status", "op": "eq", "value": "error" }] },
+    "actions": [{ "type": "reconnect", "primary": true }, { "type": "assign", "label": "Hand off" }],
+    "detail_view": { "fields": [
+      { "key": "name", "label": "Integration" }, { "key": "error", "label": "Error" }, { "key": "last_sync", "label": "Last sync", "format": "date" }
+    ] },
+    "ranking": { "category": "setup" },
+    "resolve_when": [{ "field": "status", "op": "eq", "value": "connected" }]
+  },
+  {
+    "id": "purchase_request_review", "version": 4, "owner_team": "Procurement",
+    "title": "{requester} wants to buy {vendor}", "body": "{amount}, needed by {needed_by}",
+    "audience": { "roles": ["approver"], "scope": "self" },
+    "source": { "entity": "purchase_request", "where": [{ "field": "status", "op": "eq", "value": "pending" }] },
+    "actions": [{ "type": "approve", "primary": true }, { "type": "reject", "confirm": true }, { "type": "open_detail" }],
+    "detail_view": { "fields": [
+      { "key": "vendor", "label": "Vendor" }, { "key": "requester", "label": "Requested by", "format": "user" },
+      { "key": "amount", "label": "Amount", "format": "money" }, { "key": "needed_by", "label": "Needed by", "format": "date" }
+    ] },
+    "ranking": { "category": "money_movement" },
+    "resolve_when": [{ "field": "status", "op": "neq", "value": "pending" }]
+  },
+  {
+    "id": "card_near_limit", "version": 1, "owner_team": "Cards",
+    "title": "{nickname} has used {utilization} of its limit", "body": "{spent_mtd} of {limit} this month",
+    "audience": { "roles": ["admin"], "scope": "org" },
+    "source": { "entity": "card", "where": [{ "field": "utilization", "op": "gte", "value": 0.9 }, { "field": "status", "op": "eq", "value": "active" }] },
+    "actions": [{ "type": "raise_limit", "primary": true }, { "type": "snooze" }],
+    "detail_view": { "fields": [
+      { "key": "nickname", "label": "Card" }, { "key": "cardholder", "label": "Cardholder", "format": "user" },
+      { "key": "spent_mtd", "label": "Spent this month", "format": "money" }, { "key": "limit", "label": "Limit", "format": "money" },
+      { "key": "utilization", "label": "Used", "format": "percent" }
+    ] },
+    "ranking": { "category": "housekeeping" },
+    "resolve_when": [{ "field": "utilization", "op": "lt", "value": 0.9 }]
+  }
+]

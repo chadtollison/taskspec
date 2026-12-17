@@ -1,0 +1,441 @@
+{
+ "about": "Shared test cases. Both the Python package and web/core.js must report exactly these error paths. Each case starts from a preset spec (or extension), applies `set` and `delete` at dotted paths, and validates.",
+ "spec_cases": [
+  {
+   "name": "valid preset",
+   "start": 0,
+   "expect": []
+  },
+  {
+   "name": "unknown top-level key",
+   "start": 0,
+   "set": {
+    "priority": "high"
+   },
+   "expect": [
+    "priority"
+   ]
+  },
+  {
+   "name": "bad id",
+   "start": 0,
+   "set": {
+    "id": "Missing-Receipts"
+   },
+   "expect": [
+    "id"
+   ]
+  },
+  {
+   "name": "id collides with another team",
+   "start": 0,
+   "set": {
+    "id": "bill_approval"
+   },
+   "expect": [
+    "id"
+   ]
+  },
+  {
+   "name": "unknown entity",
+   "start": 0,
+   "set": {
+    "source.entity": "expense"
+   },
+   "expect": [
+    "source.entity"
+   ]
+  },
+  {
+   "name": "unknown field in condition",
+   "start": 0,
+   "set": {
+    "source.where[0].field": "receipt_status"
+   },
+   "expect": [
+    "source.where[0].field"
+   ]
+  },
+  {
+   "name": "numeric op on text field",
+   "start": 0,
+   "set": {
+    "source.where[1].field": "merchant"
+   },
+   "expect": [
+    "source.where[1].op"
+   ]
+  },
+  {
+   "name": "date op on money field",
+   "start": 0,
+   "set": {
+    "source.where[2].field": "amount"
+   },
+   "expect": [
+    "source.where[2].op"
+   ]
+  },
+  {
+   "name": "enum value not in ontology",
+   "start": 0,
+   "set": {
+    "source.where[0].value": "lost"
+   },
+   "expect": [
+    "source.where[0].value"
+   ]
+  },
+  {
+   "name": "is_null with a value",
+   "start": 1,
+   "set": {
+    "source.where[1].value": "x"
+   },
+   "expect": [
+    "source.where[1].value"
+   ]
+  },
+  {
+   "name": "unknown role",
+   "start": 0,
+   "set": {
+    "audience.roles": [
+     "employee"
+    ]
+   },
+   "expect": [
+    "audience.roles[0]"
+   ]
+  },
+  {
+   "name": "self scope on entity without owner",
+   "start": 0,
+   "set": {
+    "audience.scope": "self",
+    "audience.owner_field": "merchant"
+   },
+   "expect": [
+    "audience.owner_field"
+   ]
+  },
+  {
+   "name": "placeholder not a field",
+   "start": 0,
+   "set": {
+    "title": "Add a receipt for {vendor}"
+   },
+   "expect": [
+    "title"
+   ]
+  },
+  {
+   "name": "title too long",
+   "start": 0,
+   "set": {
+    "title": "Please remember to add a receipt for this particular card charge as soon as you possibly can, {merchant}"
+   },
+   "expect": [
+    "title"
+   ]
+  },
+  {
+   "name": "two primary actions",
+   "start": 0,
+   "set": {
+    "actions[1].primary": true
+   },
+   "expect": [
+    "actions"
+   ]
+  },
+  {
+   "name": "action does not apply to entity",
+   "start": 0,
+   "set": {
+    "actions[0].type": "approve"
+   },
+   "expect": [
+    "actions[0].type"
+   ]
+  },
+  {
+   "name": "unknown action",
+   "start": 0,
+   "set": {
+    "actions[0].type": "nudge"
+   },
+   "expect": [
+    "actions[0].type"
+   ]
+  },
+  {
+   "name": "destructive without confirm",
+   "start": 2,
+   "delete": [
+    "actions[1].confirm"
+   ],
+   "expect": [
+    "actions[1].confirm"
+   ]
+  },
+  {
+   "name": "destructive as primary",
+   "start": 2,
+   "set": {
+    "actions[0].primary": false,
+    "actions[1].primary": true
+   },
+   "expect": [
+    "actions[1].primary"
+   ]
+  },
+  {
+   "name": "too many actions",
+   "start": 0,
+   "set": {
+    "actions": [
+     {
+      "type": "upload_receipt",
+      "primary": true
+     },
+     {
+      "type": "snooze"
+     },
+     {
+      "type": "assign"
+     },
+     {
+      "type": "open_detail"
+     }
+    ]
+   },
+   "expect": [
+    "actions"
+   ]
+  },
+  {
+   "name": "detail field missing",
+   "start": 0,
+   "set": {
+    "detail_view.fields[0].key": "vendor"
+   },
+   "expect": [
+    "detail_view.fields[0].key"
+   ]
+  },
+  {
+   "name": "bad format",
+   "start": 0,
+   "set": {
+    "detail_view.fields[1].format": "currency"
+   },
+   "expect": [
+    "detail_view.fields[1].format"
+   ]
+  },
+  {
+   "name": "grouping min too small",
+   "start": 0,
+   "set": {
+    "grouping.min_items": 1
+   },
+   "expect": [
+    "grouping.min_items"
+   ]
+  },
+  {
+   "name": "grouping title uses unknown hole",
+   "start": 0,
+   "set": {
+    "grouping.title": "{count} receipts for {vendor}"
+   },
+   "expect": [
+    "grouping.title"
+   ]
+  },
+  {
+   "name": "unknown category",
+   "start": 0,
+   "set": {
+    "ranking.category": "urgent"
+   },
+   "expect": [
+    "ranking.category"
+   ]
+  },
+  {
+   "name": "amount_field not numeric",
+   "start": 0,
+   "set": {
+    "ranking.amount_field": "merchant"
+   },
+   "expect": [
+    "ranking.amount_field"
+   ]
+  },
+  {
+   "name": "no resolve_when",
+   "start": 0,
+   "delete": [
+    "resolve_when"
+   ],
+   "expect": [
+    "resolve_when"
+   ]
+  },
+  {
+   "name": "expire out of range",
+   "start": 0,
+   "set": {
+    "expire_after_days": 365
+   },
+   "expect": [
+    "expire_after_days"
+   ]
+  },
+  {
+   "name": "contract spec before extension",
+   "start": 3,
+   "expect": [
+    "source.entity",
+    "actions[0].type",
+    "actions[1].type"
+   ]
+  },
+  {
+   "name": "contract spec after extension",
+   "start": 3,
+   "extend": true,
+   "expect": []
+  }
+ ],
+ "extension_cases": [
+  {
+   "name": "valid extension",
+   "start": 3,
+   "expect": []
+  },
+  {
+   "name": "entity already exists",
+   "start": 3,
+   "set": {
+    "changes[0].add_entity.name": "bill"
+   },
+   "expect": [
+    "changes[0].name",
+    "changes[1].applies_to",
+    "changes[2].applies_to"
+   ]
+  },
+  {
+   "name": "two deadline roles",
+   "start": 3,
+   "set": {
+    "changes[0].add_entity.fields.signed": {
+     "type": "date",
+     "role": "deadline"
+    }
+   },
+   "expect": [
+    "changes[0].fields.renewal_date.role",
+    "changes[0].fields.signed.role"
+   ]
+  },
+  {
+   "name": "role with wrong type",
+   "start": 3,
+   "set": {
+    "changes[0].add_entity.fields.annual_value": {
+     "type": "text",
+     "role": "amount"
+    }
+   },
+   "expect": [
+    "changes[0].fields.annual_value.role"
+   ]
+  },
+  {
+   "name": "no label field",
+   "start": 3,
+   "set": {
+    "changes[0].add_entity.fields.vendor": {
+     "type": "text"
+    }
+   },
+   "expect": [
+    "changes[0].fields"
+   ]
+  },
+  {
+   "name": "action for unknown entity",
+   "start": 3,
+   "set": {
+    "changes[1].add_action.applies_to": [
+     "lease"
+    ]
+   },
+   "expect": [
+    "changes[1].applies_to"
+   ]
+  },
+  {
+   "name": "action name taken",
+   "start": 3,
+   "set": {
+    "changes[1].add_action.name": "approve"
+   },
+   "expect": [
+    "changes[1].name"
+   ]
+  },
+  {
+   "name": "missing reason",
+   "start": 3,
+   "set": {
+    "reason": ""
+   },
+   "expect": [
+    "reason"
+   ]
+  }
+ ],
+ "ranking_cases": [
+  {
+   "viewer": 0,
+   "variant": "B",
+   "with_presets": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "viewer": 0,
+   "variant": "A",
+   "with_presets": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "viewer": 1,
+   "variant": "B",
+   "with_presets": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "viewer": 2,
+   "variant": "A",
+   "with_presets": [
+    0,
+    1,
+    2
+   ]
+  }
+ ]
+}
