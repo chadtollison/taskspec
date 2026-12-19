@@ -11,6 +11,7 @@ def build() -> Path:
         "registry": json.loads((ROOT / "specs/registry.json").read_text()),
         "presets": json.loads((ROOT / "specs/presets.json").read_text()),
         "data": json.loads((ROOT / "data/sample.json").read_text()),
+        "model": json.loads((ROOT / "models/ranker.json").read_text()),
     }
     data = json.dumps(bundle, separators=(",", ":")).replace("<", "\\u003c")
     html = (ROOT / "web/index.html").read_text()

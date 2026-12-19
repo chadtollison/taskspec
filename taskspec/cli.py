@@ -30,6 +30,10 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--viewer", type=int, default=0)
     f.add_argument("--variant", choices=["A", "B"], default="B")
     f.add_argument("--data", default=str(ROOT / "data/sample.json"))
+    t = sub.add_parser("train", help="Retrain the variant B ranker offline and write models/ranker.json")
+    t.add_argument("--companies", type=int, default=3000, help="Simulated companies in the impression log")
+    t.add_argument("--out", default=str(ROOT / "models/ranker.json"))
+    t.add_argument("--data", default=str(ROOT / "data/sample.json"))
     a = ap.parse_args(argv)
 
     o = load_ontology(a.ontology)
@@ -60,6 +64,20 @@ def main(argv: list[str] | None = None) -> int:
         for i in dr.issues:
             print(f"  {i}", file=sys.stderr)
         return 0 if dr.ok else 1
+
+    if a.cmd == "train":
+        from .train import save, train
+        data = _json(a.data)
+        presets = [p["spec"] for p in _json(ROOT / "specs/presets.json")[:3]]
+        start = init_model(a.out)["w"]
+        m = train(o, registry + presets, data["viewers"], data["now"], start, companies=a.companies)
+        save(m, a.out)
+        tm = m["test_metrics"]
+        print(f"{m['events']['train']} train / {m['events']['test']} test events (simulated)")
+        print(f"test AUC  rules {tm['rules_A']['auc']:.4f}  previous {tm['previous_B']['auc']:.4f}  retrained {tm['retrained_B']['auc']:.4f}")
+        print(f"test loss previous {tm['previous_B']['log_loss']:.4f}  retrained {tm['retrained_B']['log_loss']:.4f}")
+        print("weights", m["w"], "->", a.out)
+        return 0
 
     data = _json(a.data)
     viewer = data["viewers"][a.viewer]

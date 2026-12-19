@@ -317,7 +317,9 @@
   const sigmoid = z => 1 / (1 + Math.exp(-z));
   // A: hand-tuned rules. B: logistic model of "will the viewer complete this?", trained online.
   const BASELINE = { bias: 0, category: 0.35, urgency: 0.4, impact: 0.25, volume: 0 };
-  function initModel() { return { w: { bias: -2.2, category: 1.6, urgency: 1.9, impact: 1.2, volume: 0.4 }, n: 0, history: [] }; }
+  const PRIOR_WEIGHTS = { bias: -2.2, category: 1.6, urgency: 1.9, impact: 1.2, volume: 0.4 };
+  // Pass the shipped weights (models/ranker.json) to start from the last offline training run.
+  function initModel(w) { return { w: Object.assign({}, w || PRIOR_WEIGHTS), n: 0, history: [] }; }
   function scoreItem(item, x, variant, model) {
     if (variant === 'A') {
       const parts = {}; let s = 0;

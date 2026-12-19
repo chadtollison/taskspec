@@ -3,7 +3,9 @@ because the ontology says which field is the deadline, the timestamp and the mon
 from __future__ import annotations
 
 import copy
+import json
 import math
+from pathlib import Path
 from datetime import date
 from typing import Any
 
@@ -75,8 +77,17 @@ def _sigmoid(z: float) -> float:
     return 1 / (1 + math.exp(-z))
 
 
-def init_model() -> dict:
-    return {"w": {"bias": -2.2, "category": 1.6, "urgency": 1.9, "impact": 1.2, "volume": 0.4}, "n": 0}
+MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "ranker.json"
+# Hand-set starting weights, used before any training run and as the start of the first one.
+PRIOR_WEIGHTS = {"bias": -2.2, "category": 1.6, "urgency": 1.9, "impact": 1.2, "volume": 0.4}
+
+
+def init_model(path: str | Path | None = MODEL_PATH) -> dict:
+    """Variant B as shipped: the weights from the last offline training run, if there is one."""
+    p = Path(path) if path else None
+    if p and p.exists():
+        return {"w": dict(json.loads(p.read_text())["w"]), "n": 0}
+    return {"w": dict(PRIOR_WEIGHTS), "n": 0}
 
 
 def score(x: dict, variant: str, model: dict) -> float:

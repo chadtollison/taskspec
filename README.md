@@ -28,7 +28,7 @@ A product homepage that surfaces "things you need to do" (approve this bill, add
 | **Validator** (`taskspec/spec.py`, `web/core.js`) | Catches what a reviewer would: unknown fields, a numeric operator on a text field, a destructive button as the primary action, copy that overflows, a task that never resolves, an id another team owns. |
 | **Ontology extensions** | When a request needs a concept that doesn't exist ("software contract renewal date"), the agent proposes an extension. A human approves it, the ontology bumps a version with a changelog entry, and every team can use the new entity and actions from then on. This is how the schema learns. |
 | **Agent** (`taskspec/agent.py`) | Plain English → spec (+ extension if needed). One Claude call, then the deterministic validator, then up to two repair turns that show Claude the validator's exact error paths. The model proposes; the validator decides. |
-| **Ranker** (`taskspec/feed.py`) | Roles let *any* task become the same five signals: category prior, urgency (deadline or age), dollars at stake, volume, bias. Variant A is hand-tuned rules. Variant B is a logistic model of "will this person complete it?", trained online from completes and dismisses. |
+| **Ranker** (`taskspec/feed.py`) | Roles let *any* task become the same five signals: category prior, urgency (deadline or age), dollars at stake, volume, bias. Variant A is hand-tuned rules. Variant B is a logistic model of "will this person complete it?", trained offline (`taskspec train`, weights in `models/ranker.json`) and then updated online from completes and dismisses. |
 | **Conformance suite** (`conformance/`) | The Python package and the browser implementation run the same 38 validation cases and must produce byte-identical rankings against a golden file, in CI. |
 
 ## Live demo
@@ -45,13 +45,29 @@ A product homepage that surfaces "things you need to do" (approve this bill, add
 
 ```bash
 pip install -e '.[dev]'        # add ',agent' for the Claude-backed agent
-pytest -q                      # 54 tests
+pytest -q                      # 59 tests
 node --test tests/conformance.test.mjs   # same cases against the browser implementation
 
 taskspec validate specs/registry.json
 taskspec feed --viewer 0 --variant B
 taskspec draft "Remind admins 60 days before a software contract auto-renews"   # needs: ant auth login, or ANTHROPIC_API_KEY
 ```
+
+## Retraining the ranker
+
+```bash
+taskspec train            # simulate an impression log, split by company, fit, evaluate, write models/ranker.json
+```
+
+There are no real users here, so training runs on a simulated impression log: thousands of synthetic companies, every registered task instantiated for a random viewer, the top of the feed shown, and outcomes drawn from a hidden preference model the trainer has to recover. Swap `simulate_events` for a reader of real feed events and the rest is unchanged. Latest run, on held-out companies:
+
+| | Test AUC | Test log loss |
+|---|---|---|
+| A · rules | 0.780 | n/a |
+| B · previous weights | 0.777 | 0.485 |
+| **B · retrained** | **0.796** | **0.458** |
+
+These numbers measure the pipeline against simulated behaviour, not real people.
 
 ## Design choices
 
@@ -62,7 +78,7 @@ taskspec draft "Remind admins 60 days before a software contract auto-renews"   
 
 ## What I'd do next with real data
 
-Train variant B offline on real impression, complete and dismiss events instead of online in a browser; add exposure logging and a proper holdout so the A/B readout means something; make extensions a PR against `ontology/` with owners per entity; add latency budgets per task type (each source query becomes a precomputed materialized view keyed by viewer); and add per-person fatigue so the same nudge doesn't sit at the top for a week.
+Point `taskspec train` at real impression, complete and dismiss events instead of simulated ones, and model position bias; add exposure logging and a proper holdout so the A/B readout means something; make extensions a PR against `ontology/` with owners per entity; add latency budgets per task type (each source query becomes a precomputed materialized view keyed by viewer); and add per-person fatigue so the same nudge doesn't sit at the top for a week.
 
 ## Why I built this
 

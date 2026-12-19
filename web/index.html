@@ -225,18 +225,26 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEY = 'taskspec:v1';
+const MODEL_BASE = JSON.stringify(B.model.w);
 const NOW = B.data.now;
 const PEOPLE = [...new Set(B.data.viewers.map(v => v.name).concat(['Ava Brooks', 'Carl Diaz']))];
 const COLORS = { category: 'var(--blue)', urgency: 'var(--sun)', impact: 'var(--teal)', volume: 'var(--lilac)' };
 
 let S;
 function fresh() {
-  return { ontology: B.ontology, registry: B.registry, rows: B.data.rows, viewer: 0, variant: 'B', model: T.initModel(), hidden: {}, newIds: [], pendingExt: null, open: null };
+  return { ontology: B.ontology, registry: B.registry, rows: B.data.rows, viewer: 0, variant: 'B', model: T.initModel(B.model.w), hidden: {}, newIds: [], pendingExt: null, open: null };
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify({ ontology: S.ontology, registry: S.registry, rows: S.rows, model: S.model, viewer: S.viewer, variant: S.variant, newIds: S.newIds, hidden: S.hidden })); } catch (e) {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ modelBase: MODEL_BASE, ontology: S.ontology, registry: S.registry, rows: S.rows, model: S.model, viewer: S.viewer, variant: S.variant, newIds: S.newIds, hidden: S.hidden })); } catch (e) {} }
 function load() {
   S = fresh();
-  try { const x = JSON.parse(localStorage.getItem(KEY) || 'null'); if (x && x.ontology && x.registry) Object.assign(S, x); } catch (e) {}
+  try {
+    const x = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (x && x.ontology && x.registry) {
+      // A retrained model replaces whatever this browser learned on top of the old one.
+      if (x.modelBase !== MODEL_BASE) delete x.model;
+      Object.assign(S, x);
+    }
+  } catch (e) {}
 }
 const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); };
 
@@ -473,9 +481,9 @@ function renderModel() {
     ${ks.map(k => { const v = w[k], pct = Math.abs(v) / mx * 50;
       return `<div class="wrow"><span>${k === 'impact' ? 'dollars' : k}</span><div class="wtr"><span style="left:${v >= 0 ? 50 : 50 - pct}%;width:${pct}%;background:${COLORS[k]}"></span><span style="left:50%;width:1px;background:var(--mute)"></span></div><span class="small" style="font-family:'Red Hat Mono',monospace">${v.toFixed(2)}</span></div>`; }).join('')}
     <div class="row"><button class="ghost sm" type="button" id="restore" ${hidden ? '' : 'disabled'}>Bring back ${hidden} cleared task${hidden === 1 ? '' : 's'}</button><button class="ghost sm" type="button" id="resetModel" ${S.model.n ? '' : 'disabled'}>Reset model</button></div>
-    <p class="small mute">Logistic regression on the same five signals the rules use, trained by one gradient step per completion or dismissal. In production this would train offline on feed events and ship behind the experiment flag.</p>`;
+    <p class="small mute">Logistic regression on the same five signals the rules use. Shipped weights come from an offline run on ${B.model.events.train.toLocaleString()} simulated impressions (test AUC ${B.model.test_metrics.previous_B.auc.toFixed(3)} before, ${B.model.test_metrics.retrained_B.auc.toFixed(3)} after; rules ${B.model.test_metrics.rules_A.auc.toFixed(3)}). Here it keeps learning, one gradient step per complete or dismiss.</p>`;
   $('restore').onclick = () => { S.hidden = {}; save(); renderFeed(); };
-  $('resetModel').onclick = () => { S.model = T.initModel(); save(); renderFeed(); };
+  $('resetModel').onclick = () => { S.model = T.initModel(B.model.w); save(); renderFeed(); };
 }
 
 // ---------- ontology view

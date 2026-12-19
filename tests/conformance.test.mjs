@@ -9,6 +9,7 @@ const T = require('../web/core.js');
 const load = p => JSON.parse(readFileSync(new URL('../' + p, import.meta.url)));
 const O = load('ontology/base.json'), REG = load('specs/registry.json'), PRE = load('specs/presets.json');
 const DATA = load('data/sample.json'), CASES = load('conformance/cases.json'), GOLDEN = load('conformance/rankings.golden.json');
+const MODEL = load('models/ranker.json');
 
 function parts(path) { return [...path.matchAll(/([^.[\]]+)|\[(\d+)\]/g)].map(m => m[2] !== undefined ? +m[2] : m[1]); }
 function edit(doc, set = {}, del = []) {
@@ -31,6 +32,6 @@ CASES.ranking_cases.forEach((c, i) => test(`ranking ${i}: viewer ${c.viewer}, va
   const specs = REG.concat(c.with_presets.map(j => PRE[j].spec));
   const v = DATA.viewers[c.viewer];
   const items = specs.flatMap(s => T.instantiate(s, O, DATA.rows, v, DATA.now));
-  const got = T.rank(items, O, DATA.now, c.variant, T.initModel()).map(x => [x.key, Math.round(x.score * 1e6) / 1e6]);
+  const got = T.rank(items, O, DATA.now, c.variant, T.initModel(MODEL.w)).map(x => [x.key, Math.round(x.score * 1e6) / 1e6]);
   assert.deepEqual(got, GOLDEN[i]);
 }));

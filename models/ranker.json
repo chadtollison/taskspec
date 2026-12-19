@@ -1,0 +1,52 @@
+{
+  "name": "taskspec-ranker",
+  "trained_on": "2026-12-17",
+  "data": "simulated impression log (see taskspec/train.py); not real users",
+  "features": [
+    "bias",
+    "category",
+    "urgency",
+    "impact",
+    "volume"
+  ],
+  "w": {
+    "bias": -2.8931,
+    "category": 2.1436,
+    "urgency": 2.9054,
+    "impact": 0.5666,
+    "volume": -0.2379
+  },
+  "events": {
+    "total": 7088,
+    "train": 5642,
+    "test": 1446,
+    "completion_rate": 0.6929
+  },
+  "test_metrics": {
+    "rules_A": {
+      "auc": 0.7798
+    },
+    "previous_B": {
+      "log_loss": 0.4848,
+      "auc": 0.7775
+    },
+    "retrained_B": {
+      "log_loss": 0.458,
+      "auc": 0.7956
+    }
+  },
+  "previous_w": {
+    "bias": -2.2,
+    "category": 1.6,
+    "urgency": 1.9,
+    "impact": 1.2,
+    "volume": 0.4
+  },
+  "hidden_preferences": {
+    "bias": -3.2,
+    "category": 2.6,
+    "urgency": 3.0,
+    "impact": 0.5,
+    "volume": -0.8
+  }
+}
