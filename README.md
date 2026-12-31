@@ -17,7 +17,7 @@ A product homepage that surfaces "things you need to do" (approve this bill, add
 
 ![Taskspec demo](docs/screenshot.png)
 
-**[Live demo](#live-demo)** · [The ontology](ontology/base.json) · [Example specs](specs/registry.json) · [First 90 days](docs/first-90-days.md)
+**[Live demo](https://chadtollison.github.io/taskspec/)** · [The ontology](ontology/base.json) · [Example specs](specs/registry.json) · [First 90 days](docs/first-90-days.md)
 
 ## What's in it
 
@@ -33,7 +33,7 @@ A product homepage that surfaces "things you need to do" (approve this bill, add
 
 ## Live demo
 
-`python scripts/build_web.py` writes a single self-contained `dist/index.html`. In it you can:
+Hosted at **[chadtollison.github.io/taskspec](https://chadtollison.github.io/taskspec/)**, rebuilt by CI on every push to main. Locally, `python scripts/build_web.py` writes a single self-contained `dist/index.html`. In it you can:
 
 1. Pick an example or type a task. With Claude available, the live agent writes the spec and you watch it repair itself against the validator.
 2. Edit the JSON by hand. It validates as you type and shows what it inferred from the ontology.
